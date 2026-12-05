@@ -1,5 +1,6 @@
 // ===== Chip-A-Holic settings: the only file you need to edit =====
 window.CONFIG = {
+  CLOSED: true,          // true = registration closed (capacity reached); false = open
   // Google Apps Script Web App URL (see README). Leave "" for preview mode.
   ENDPOINT: "https://script.google.com/macros/s/AKfycbxtpptYAIVitMP8QgjFNu1EPYvz04HgrDejtZnNXiTuzmNkpi1WwJHkLURm9IEkBEPmCA/exec",
   VENUE: "TIP Quezon City",

@@ -121,6 +121,9 @@
   .laptopbox{margin:18px 0;border:1px dashed var(--gold);border-radius:6px;padding:12px 14px}
   .laptopbox p{margin:0 0 10px;font-size:14px;color:var(--muted)}
   .laptopbox b{color:var(--gold)}
+  .closed{border:1px solid var(--bad);border-radius:6px;padding:18px;background:rgba(255,107,107,.06);margin:0 0 10px}
+  .closed h3{font-family:var(--mono);font-size:22px;margin:12px 0 6px}
+  .closed p{margin:0;color:var(--muted)} .closed b{color:var(--ink)}
   footer{margin-top:40px;font-size:13px;color:var(--muted);text-align:center}
   footer b{color:var(--ink)}
   .spin{display:inline-block;animation:sp 1s linear infinite}
@@ -144,6 +147,11 @@
     <div class="hello" aria-hidden="true">
       <div class="top"><b>HELLO</b><small>my name is</small></div>
       <div class="name" id="helloName">________ and I'm a Chip-A-Holic.</div>
+    </div>
+    <div class="closed" id="closedBox" style="display:none">
+      <span class="tag" style="color:var(--bad);border-color:var(--bad)">REGISTRATION CLOSED</span>
+      <h3>Wafer capacity reached. 🔒</h3>
+      <p>Thank you for the overwhelming interest! Chip-A-Holic is now <b>fully booked</b>, so we are no longer accepting registrations. Already registered? See you on December 10–11 at TIP Quezon City.</p>
     </div>
     <button class="btn" id="startBtn">▶ Start the design flow</button>
     <a class="promo" href="https://www.computer.org/membership/join" target="_blank" rel="noopener">
@@ -351,6 +359,11 @@ const CONFIG = window.CONFIG || { ENDPOINT:'', VENUE:'TIP Quezon City', SEATS:'L
 document.getElementById('venueTxt').textContent = CONFIG.VENUE;
 document.getElementById('seatsTxt').textContent = CONFIG.SEATS;
 document.getElementById('contactTxt').textContent = CONFIG.CONTACT;
+if (CONFIG.CLOSED) {
+  document.getElementById('closedBox').style.display = 'block';
+  document.getElementById('startBtn').style.display = 'none';
+  document.getElementById('seatsTxt').textContent = 'Fully booked';
+}
 // Privacy notice: open it when any "Data Privacy Notice" link is clicked
 document.querySelectorAll('a.plink').forEach(a => a.addEventListener('click', e => {
   e.preventDefault();
@@ -450,6 +463,7 @@ function chipId(){
 }
 
 async function submit(){
+  if (CONFIG.CLOSED) return;
   const btn = $('#nextBtn');
   btn.disabled = true; btn.innerHTML = '<span class="spin">⚙</span> Fabricating…';
   const fd = new FormData(form);

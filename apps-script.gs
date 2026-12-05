@@ -1,7 +1,8 @@
 // ===== Chip-A-Holic backend: registration + staff check-in =====
 // Paste this into a NEW Google Sheet: Extensions → Apps Script. See README for deploy steps.
 
-const STAFF_PIN = 'CHANGE-ME';   // <-- set your own PIN and share it only with organizers
+const STAFF_PIN = 'CHANGE-ME';
+const REGISTRATION_OPEN = false; // false = reject new online registrations (staff walk-ins still work)   // <-- set your own PIN and share it only with organizers
 
 const HEADERS = ['submittedAt','chipId','track','name','email','mobile','org','role','program',
                  'ieee','level','laptop','diet','privacy','release',
@@ -22,6 +23,7 @@ function doPost(e) {
 }
 
 function register_(d) {
+  if (!REGISTRATION_OPEN) return out_({ ok: false, error: 'Registration closed' });
   withLock_(() => sheet_().appendRow(HEADERS.map(h => d[h] || '')));
   return out_({ ok: true });
 }

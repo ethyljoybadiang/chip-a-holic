@@ -82,10 +82,11 @@ $('#f').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('#email').value.trim();
   if (!/^\S+@\S+\.\S+$/.test(email)) { show('warn','Check your email','<p>That email address doesn\'t look complete.</p>'); return; }
-  if (!CONFIG.ENDPOINT) { show('warn','Not connected','<p>Confirmation isn\'t available right now. Please reply to the email we sent you instead.</p>'); return; }
+  const URL_ = CONFIG.CONFIRM_ENDPOINT || CONFIG.ENDPOINT;
+  if (!URL_) { show('warn','Not connected','<p>Confirmation isn\'t available right now. Please reply to the email we sent you instead.</p>'); return; }
   const btn = $('#go'); btn.disabled = true; btn.textContent = '⚙ Checking…';
   try {
-    const res = await fetch(CONFIG.ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'confirm', email}) });
+    const res = await fetch(URL_, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action:'confirm', email}) });
     const r = await res.json();
     const hi = r.name ? ', ' + esc(first(r.name)) : '';
     if (!r.ok) show('warn','Something went wrong','<p>' + esc(r.error || 'Please try again.') + '</p>');

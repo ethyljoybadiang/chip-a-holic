@@ -105,8 +105,17 @@ $('#f').addEventListener('submit', async e => {
     const k = await hash(email);
     const name = D.selected[k];
     if (!name) {
-      if (D.waitlist[k]) show('info','You\'re on the waitlist, ' + esc(D.waitlist[k]),'<p>Thank you for your interest! Onsite slots are full for now. We\'ll email you if a seat opens up. You can still join the talks online.</p>');
-      else show('info','We couldn\'t find a selected slot for that email','<p>Please use the exact email you registered with. If you were selected and this still doesn\'t work, reply to our email and we\'ll confirm you manually.</p>');
+      const n = D.waitlist[k] || (D.notselected||{})[k] || (D.online||{})[k];
+      const hi = n ? ', ' + esc(n) : '';
+      if (D.waitlist[k] || (D.notselected||{})[k])
+        show('info','Not selected for an onsite slot' + hi,
+          '<p>Thank you so much for your interest in Chip-A-Holic! We received far more applications than our room and hardware kits can hold, so you were <b>not selected for an onsite slot this time</b>. You are on our <b>waitlist</b>.</p>' +
+          '<ul class="list"><li>If a seat opens up, we\'ll email you right away, so please keep an eye on your inbox.</li><li>You can still join the <b>talks online</b>. <a href="./" style="color:var(--blue)">Register as a Remote Probe</a> if you haven\'t yet.</li></ul>');
+      else if ((D.online||{})[k])
+        show('info','You\'re registered for the online talks' + hi,
+          '<p>You signed up as a <b>Remote Probe</b> (talks only, online), so there\'s no onsite slot to confirm. We\'ve emailed you the WebEx link. See you online!</p>');
+      else
+        show('info','We couldn\'t find that email','<p>This email isn\'t on our registration list. Please use the <b>exact email you registered with</b>. If you were selected and this still doesn\'t work, reply to our email and we\'ll confirm you manually.</p>');
     } else if (new Date() > DEADLINE) {
       show('warn','Confirmation window closed','<p>The deadline has passed, so your slot may have been offered to the waitlist. Please reply to our email and we\'ll check if a seat is still available.</p>');
     } else {

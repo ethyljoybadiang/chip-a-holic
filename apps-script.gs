@@ -2,16 +2,23 @@
 // Paste this into a NEW Google Sheet: Extensions → Apps Script. See README for deploy steps.
 
 const STAFF_PIN = 'CHANGE-ME';   // <-- set your own PIN and share it only with organizers
-const REGISTRATION_OPEN = false; // false = reject new online registrations (staff walk-ins still work)
+const REGISTRATION_OPEN = true;  // false = reject new online registrations (staff walk-ins still work)
+// Slot confirmation (confirm.html). Selected people confirm by email before this time.
+const CONFIRM_DEADLINE = new Date('2026-12-07T23:59:59+08:00'); // today, 11:59 PM PH time
+const SELECTED_TABS = [   // where "selected" people are listed: tab, status column, value meaning selected
+  { tab: 'Non-TIP Selected', statusCol: 'Status',           selected: 'Selected' },
+  { tab: 'TIP',              statusCol: 'Status (Acc/Rej)', selected: 'Accept' }
+];
 
 const HEADERS = ['submittedAt','chipId','track','name','email','mobile','org','role','program',
                  'ieee','level','laptop','diet','privacy','release',
-                 'checkedInAt','releaseSigned','checkedInBy'];
+                 'checkedInAt','releaseSigned','checkedInBy','confirmedAt'];
 const C = Object.fromEntries(HEADERS.map((h, i) => [h, i]));
 
 function doPost(e) {
   const d = JSON.parse((e.postData && e.postData.contents) || '{}');
   if (!d.action) return register_(d);                         // public registration
+  if (d.action === 'confirm') return out_(confirm_(d));       // public slot confirmation
   if (String(d.pin) !== STAFF_PIN) return out_({ ok: false, error: 'Wrong PIN' });
   switch (d.action) {
     case 'stats':   return out_(stats_());
@@ -79,6 +86,43 @@ function walkin_(d) {
     });
     sheet_().appendRow(row);
     return { ok: true, chipId: id };
+  });
+}
+
+
+// ---- slot confirmation (public; matched by email) ----
+function confirm_(d) {
+  const email = String(d.email || '').trim().toLowerCase();
+  if (!email || email.indexOf('@') < 0) return { ok: false, error: 'Please enter the email you registered with.' };
+  return withLock_(() => {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let found = null, onList = false;
+    for (const t of SELECTED_TABS) {
+      const sh = ss.getSheetByName(t.tab); if (!sh) continue;
+      const v = sh.getDataRange().getValues(); const h = v[0].map(x => String(x).trim());
+      const se = h.indexOf(t.statusCol), ee = h.indexOf('Email'), ne = h.indexOf('Name');
+      if (se < 0 || ee < 0) continue;
+      for (let i = 1; i < v.length; i++) {
+        if (String(v[i][ee]).trim().toLowerCase() !== email) continue;
+        onList = true;
+        if (String(v[i][se]).trim() === t.selected) { found = { sh, row: i + 1, h, name: v[i][ne] }; break; }
+      }
+      if (found) break;
+    }
+    if (!found) return { ok: true, status: onList ? 'waitlist' : 'notfound' };
+    let cc = found.h.indexOf('Confirmed At');
+    if (cc < 0) { cc = found.h.length; found.sh.getRange(1, cc + 1).setValue('Confirmed At'); }
+    const cell = found.sh.getRange(found.row, cc + 1);
+    if (cell.getValue()) return { ok: true, status: 'already', name: found.name };
+    if (new Date() > CONFIRM_DEADLINE) return { ok: true, status: 'late', name: found.name };
+    const now = new Date();
+    cell.setValue(now);
+    // also stamp the main registration list
+    const main = sheet_(); const mv = main.getDataRange().getValues();
+    if (String(mv[0][C.confirmedAt] || '') !== 'confirmedAt') main.getRange(1, C.confirmedAt + 1).setValue('confirmedAt');
+    for (let i = 1; i < mv.length; i++)
+      if (String(mv[i][C.email]).trim().toLowerCase() === email) main.getRange(i + 1, C.confirmedAt + 1).setValue(now);
+    return { ok: true, status: 'confirmed', name: found.name };
   });
 }
 

@@ -1,6 +1,6 @@
 // ===== Chip-A-Holic settings: the only file you need to edit =====
 window.CONFIG = {
-  CLOSED: false,        // true = registration closed (capacity reached); false = open
+  CLOSED: true,        // true = registration closed (capacity reached); false = open
   ONLINE_ONLY: true,
   CONFIRM_ENDPOINT: "",  // separate confirm-only script URL (paste here)
   CONFIRM_DEADLINE: "2026-12-07T23:59:59+08:00", // slot confirmation deadline shown on confirm.html     // true = onsite hands-on full; only online (talks) registration open

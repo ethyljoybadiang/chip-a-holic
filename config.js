@@ -3,7 +3,7 @@ window.CONFIG = {
   CLOSED: false,        // true = registration closed (capacity reached); false = open
   ONLINE_ONLY: true,
   CONFIRM_ENDPOINT: "",  // separate confirm-only script URL (paste here)
-  CONFIRM_DEADLINE: "2026-12-07T23:59:59+08:00", // slot confirmation deadline shown on confirm.html     // true = onsite hands-on full; only online (talks) registration open
+  CONFIRM_DEADLINE: "2026-12-09T12:00:00+08:00", // slot confirmation deadline shown on confirm.html     // true = onsite hands-on full; only online (talks) registration open
   // Google Apps Script Web App URL (see README). Leave "" for preview mode.
   ENDPOINT: "https://script.google.com/macros/s/AKfycbxtpptYAIVitMP8QgjFNu1EPYvz04HgrDejtZnNXiTuzmNkpi1WwJHkLURm9IEkBEPmCA/exec",
   VENUE: "TIP Quezon City",
